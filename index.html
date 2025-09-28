@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+
+<body>
+    <div id="vis"></div>
+
+    <script type="text/javascript">
+        const spec = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "Population Density of Australian State 2024 with Ambulance Station Location",
+            "width": 800,
+            "height": 500,
+            "projection": {
+                "type": "albers",
+                "parallels": [-38.26111, -10.94972],
+                "rotate": [-133.90638, 0, 0],
+                "center": [0, -26.60555],
+                "scale": 800
+            },
+            "layer": [
+                {
+                    "data": {
+                        "url": "ne_110m_admin_0_countries.topojson",
+                        "format": { "type": "topojson", "feature": "ne_110m_admin_0_countries" }
+                    },
+                    "mark": { "type": "geoshape", "fill": "#f0f0f0", "stroke": "white" }
+                },
+                {
+                    "data": { "url": "australian-states-topo.json", "format": { "type": "topojson", "feature": "australian-states" } },
+                    "mark": { "type": "geoshape", "fill": "#fdf6e3", "stroke": null }
+                },
+                {
+                    "data": {
+                        "url": "australian-states-topo.json",
+                        "format": { "type": "topojson", "feature": "australian-states" }
+                    },
+                    "transform": [
+                        {
+                            "lookup": "properties.STATE_NAME",
+                            "from": {
+                                "data": { "url": "population.csv" },
+                                "key": "Label",
+                                "fields": ["Year", "Population_density", "Estimatedresidentpopulation"]
+                            }
+                        }
+                    ],
+                    "mark": { "type": "geoshape", "stroke": "#555555" },
+                    "encoding": {
+                        "color": {
+                            "field": "Population_density",
+                            "type": "quantitative",
+                            "scale": { "scheme": "blues", "type": "log" },
+                            "title": "Population Density (per km²)"
+                        },
+                        "tooltip": [
+                            { "field": "properties.STATE_NAME", "title": "State" },
+                            { "field": "Year", "title": "Year" },
+                            { "field": "Population_density", "title": "Population Density (per km²)" },
+                            { "field": "Estimatedresidentpopulation", "title": "Estimated resident population" }
+                        ]
+                    }
+                },
+                {
+                    "data": { "url": "ne_10m_rivers_australia.json", "format": { "type": "topojson", "feature": "ne_10m_rivers_australia" } },
+                    "mark": { "type": "geoshape", "fill": null, "stroke": "#c9dff0", "strokeWidth": 0.3 }
+                },
+                {
+                    "data": { "url": "ne_10m_roads.json", "format": { "type": "topojson", "feature": "ne_10m_roads" } },
+                    "mark": { "type": "geoshape", "fill": null, "stroke": "#000000", "strokeWidth": 0.3 }
+                },
+                {
+                    "data": { "url": "australian-states-topo.json", "format": { "type": "topojson", "feature": "australian-states" } },
+                    "mark": { "type": "geoshape", "fill": null, "stroke": "#555555", "strokeWidth": 1 }
+                },
+                {
+                    "data": { "url": "ne_110m_graticules_10.json", "format": { "type": "topojson", "feature": "ne_110m_graticules_10" } },
+                    "mark": { "type": "geoshape", "fill": null, "stroke": "#cccccc", "strokeWidth": 0.5 }
+                },
+                {
+                    "data": {
+                        "url": "Ambulance_Stations.json",
+                        "format": { "type": "topojson", "feature": "Ambulance_Stations" }
+                    },
+                    "transform": [
+                        { "calculate": "datum.geometry.coordinates[0]", "as": "lon" },
+                        { "calculate": "datum.geometry.coordinates[1]", "as": "lat" },
+                        { "calculate": "'Ambulance Station'", "as": "Category" }
+                    ],
+                    "mark": {
+                        "type": "circle",
+                        "size": 5,
+                        "opacity": 0.8
+                    },
+                    "encoding": {
+                        "longitude": { "field": "lon", "type": "quantitative" },
+                        "latitude": { "field": "lat", "type": "quantitative" },
+                        "color": {
+                            "field": "Category",
+                            "type": "nominal",
+                            "scale": { "domain": ["Ambulance Station"], "range": ["#fc5203"] },
+                            "legend": { "title": "Facilities" }
+                        }
+                    }
+                },
+                {
+                    "data": {
+                        "url": "ne_50m_populated_places_simple.json",
+                        "format": { "type": "topojson", "feature": "ne_50m_populated_places_simple" }
+                    },
+                    "transform": [
+                        { "calculate": "datum.geometry.coordinates[0]", "as": "lon" },
+                        { "calculate": "datum.geometry.coordinates[1]", "as": "lat" },
+                        { "calculate": "'Major City'", "as": "Category" }
+                    ],
+                    "mark": {
+                        "type": "circle",
+                        "size": 20,
+                        "stroke": "white",
+                        "strokeWidth": 0.5,
+                        "opacity": 0.8
+                    },
+                    "encoding": {
+                        "longitude": { "field": "lon", "type": "quantitative" },
+                        "latitude": { "field": "lat", "type": "quantitative" },
+                        "color": {
+                            "field": "Category",
+                            "type": "nominal",
+                            "scale": { "domain": ["Major City"], "range": ["#000000"] },
+                            "legend": { "title": "Locations" }
+                        }
+                    }
+                }
+                ,
+                {
+                    "data": {
+                        "url": "ne_50m_populated_places_simple.json",
+                        "format": { "type": "topojson", "feature": "ne_50m_populated_places_simple" }
+                    },
+                    "transform": [
+                        { "calculate": "datum.geometry.coordinates[0]", "as": "lon" },
+                        { "calculate": "datum.geometry.coordinates[1]", "as": "lat" }
+                    ],
+                    "mark": {
+                        "type": "text",
+                        "font": "sans-serif",
+                        "fontSize": 8,
+                        "fill": "#000000",
+                        "dy": -10
+                    },
+                    "encoding": {
+                        "longitude": { "field": "lon", "type": "quantitative" },
+                        "latitude": { "field": "lat", "type": "quantitative" },
+
+                        "text": { "field": "properties.name", "type": "nominal" }
+                    }
+                },
+            ]
+        };
+
+        vegaEmbed("#vis", spec).then(result => console.log(result)).catch(console.error);
+    </script>
+</body>
+
+</html>
