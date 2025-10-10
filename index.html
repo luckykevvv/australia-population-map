@@ -9,11 +9,18 @@
 
 <body>
     <div id="vis"></div>
-
+    <div id="vis2"></div>
     <script type="text/javascript">
         const spec = {
             "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-            "title": "Population Density of Australian State 2024 with Ambulance Station Location",
+            "title": "Population Density of Australian State 2019 - 2024 with Ambulance Station Location",
+            "params": [
+                {
+                    "name": "selectedYear",
+                    "value": 2023,
+                    "bind": { "input": "range", "min": 2019, "max": 2024, "step": 1, "name": "Select Year:" }
+                }
+            ],
             "width": 800,
             "height": 500,
             "projection": {
@@ -36,22 +43,24 @@
                     "mark": { "type": "geoshape", "fill": "#fdf6e3", "stroke": null }
                 },
                 {
-                    "data": {
-                        "url": "australian-states-topo.json",
-                        "format": { "type": "topojson", "feature": "australian-states" }
-                    },
+                    "data": { "url": "population.csv" },
                     "transform": [
+                        { "filter": "toNumber(datum.Year) == selectedYear" },
                         {
-                            "lookup": "properties.STATE_NAME",
+                            "lookup": "Label",
                             "from": {
-                                "data": { "url": "population.csv" },
-                                "key": "Label",
-                                "fields": ["Year", "Population_density", "Estimatedresidentpopulation"]
-                            }
+                                "data": {
+                                    "url": "australian-states-topo.json",
+                                    "format": { "type": "topojson", "feature": "australian-states" }
+                                },
+                                "key": "properties.STATE_NAME"
+                            },
+                            "as": "geo_shape"
                         }
                     ],
                     "mark": { "type": "geoshape", "stroke": "#555555" },
                     "encoding": {
+                        "shape": { "field": "geo_shape", "type": "geojson" },
                         "color": {
                             "field": "Population_density",
                             "type": "quantitative",
@@ -59,7 +68,7 @@
                             "title": "Population Density (per km²)"
                         },
                         "tooltip": [
-                            { "field": "properties.STATE_NAME", "title": "State" },
+                            { "field": "Label", "title": "State" },
                             { "field": "Year", "title": "Year" },
                             { "field": "Population_density", "title": "Population Density (per km²)" },
                             { "field": "Estimatedresidentpopulation", "title": "Estimated resident population" }
@@ -161,9 +170,115 @@
                     }
                 },
             ]
+        }
+
+        const spec2 = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "title": "Annual population trends in Australian states from 2019 to 2024",
+            "width": 700,
+            "height": 400,
+            "data": { "url": "population.csv" },
+
+            "params": [
+                {
+                    "name": "state_select",
+                    "bind": {
+                        "input": "select",
+                        "options": [
+                            null,
+                            "New South Wales",
+                            "Victoria",
+                            "Queensland",
+                            "South Australia",
+                            "Western Australia",
+                            "Tasmania",
+                            "Australian Capital Territory",
+                            "Northern Territory"
+                        ],
+                        "labels": ["All"],
+                        "name": "Choose a state"
+                    }
+                }
+            ],
+
+            "transform": [
+                {
+                    "calculate": "toNumber(replace(datum.Estimatedresidentpopulation, /,/g, ''))",
+                    "as": "Estimatedresidentpopulation"
+                },
+                {
+                    "calculate": "toNumber(datum.Year)",
+                    "as": "Year_num"
+                },
+                { "filter": "!state_select || datum.Label == state_select" }
+            ],
+
+            "layer": [
+                {
+                    "mark": { "type": "line", "point": true },
+                    "encoding": {
+                        "x": {
+                            "field": "Year_num",
+                            "type": "quantitative",
+                            "title": "Year",
+                            "axis": { "format": "d" }
+                        },
+                        "y": {
+                            "field": "Estimatedresidentpopulation",
+                            "type": "quantitative",
+                            "title": "Estimated resident population",
+                            "axis": { "format": "~s" }
+                        },
+                        "color": { "field": "Label", "type": "nominal", "title": "State" },
+                        "tooltip": [
+                            { "field": "Label", "title": "State" },
+                            { "field": "Year_num", "title": "Year" },
+                            { "field": "Estimatedresidentpopulation", "title": "Population", "format": "," }
+                        ]
+                    }
+                },
+                {
+                    // 👇 只计算一次最大年份（全局）
+                    "transform": [
+                        {
+                            "aggregate": [{ "op": "max", "field": "Year_num", "as": "max_year" }]
+                        }
+                    ],
+                    "layer": [
+                        {
+                            "mark": {
+                                "type": "rule",
+                                "strokeDash": [4, 4],
+                                "stroke": "red",
+                                "strokeWidth": 1.5
+                            },
+                            "encoding": {
+                                "x": { "field": "max_year", "type": "quantitative" }
+                            }
+                        },
+                        {
+                            "mark": {
+                                "type": "text",
+                                "align": "left",
+                                "baseline": "top",
+                                "dx": 0,
+                                "dy": -20,
+                                "color": "red"
+                            },
+                            "encoding": {
+                                "text": { "datum": "Most Recent Year" },
+                                "x": { "field": "max_year", "type": "quantitative" },
+                                "y": { "value": 0 }
+                            }
+                        }
+                    ]
+                }
+            ]
         };
+        ;
 
         vegaEmbed("#vis", spec).then(result => console.log(result)).catch(console.error);
+        vegaEmbed("#vis2", spec2).then(result => console.log(result)).catch(console.error);
     </script>
 </body>
 
