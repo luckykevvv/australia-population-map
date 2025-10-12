@@ -2,14 +2,110 @@
 <html>
 
 <head>
+    <title>Australia's Demographic Landscape and Healthcare Access</title>
     <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
     <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
     <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        h1,
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+
+        p {
+            font-size: 1.1em;
+            text-align: justify;
+            margin-bottom: 20px;
+        }
+
+        .vis-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fdfdfd;
+        }
+    </style>
 </head>
 
 <body>
-    <div id="vis"></div>
-    <div id="vis2"></div>
+    <div class="container">
+        <h1>Australia's Demographic Landscape: Population, Growth, and Healthcare</h1>
+        <p>This visualization tells a story about Australia's population dynamics and its relationship with essential
+            medical infrastructure. We begin by exploring where people live and the distribution of emergency services,
+            then examine population growth trends over recent years, and conclude by analysing the connection between
+            the ageing population and the availability of hospital facilities.</p>
+
+        <h2>1. Population Density and Ambulance Service Distribution (2019-2024)</h2>
+        <p>This interactive map illustrates the population density across Australian states and territories. It quickly
+            becomes clear that the population is heavily concentrated along the eastern and southeastern coastlines. The
+            map also overlays the locations of ambulance stations (orange dots), showing a strong correlation between
+            high population density (darker blue areas) and the provision of emergency medical services. Use the slider
+            to observe subtle shifts in population density between 2019 and 2024.</p>
+        <div id="vis" class="vis-container"></div>
+
+        <h2>2. State-by-State Population Growth Trends (2019-2024)</h2>
+        <p>Moving from geographic distribution to temporal trends, this line chart tracks the estimated resident
+            population for each state from 2019 to 2024. The data reveals a consistent upward trend in population for
+            most states, with New South Wales, Victoria, and Queensland remaining the most populous regions. Use the
+            dropdown menu to isolate the trajectory of a single state and observe its unique growth pattern over this
+            period. The vertical dashed line marks the most recent year for easy reference.</p>
+        <div id="vis2" class="vis-container"></div>
+
+        <h2>3. The Link Between an Ageing Population and Hospital Resources (2021)</h2>
+        <p>This final chart focuses on a critical demographic challenge: the ageing population and its impact on
+            healthcare demand. The scatter plot investigates the relationship between the number of residents aged 85
+            and over and the quantity of hospital facilities in each state for the year 2021. The upward-sloping trend
+            line indicates a strong positive correlation, suggesting that states with a larger elderly population are
+            equipped with more hospitals. This highlights how healthcare infrastructure is allocated in response to
+            demographic needs.</p>
+        <div id="vis3" class="vis-container"></div>
+
+        <h2>Conclusion</h2>
+        <p>
+            In conclusion, this visual analysis demonstrates that Australia's healthcare infrastructure is largely in tune with its demographic realities. 
+            The first two visualizations establish a clear picture: a growing population that is heavily concentrated in coastal regions, where emergency medical services are strategically deployed. The final and most critical chart reinforces this narrative.
+        </p>
+        <p>
+            The strong positive correlation between the number of elderly residents and the quantity of hospitals suggests a rational allocation of resources, not a systemic failure. It indicates that states with higher demand from an aging population are correspondingly better equipped with medical facilities. 
+            While this snapshot is reassuring, the ongoing trends of population growth and aging highlight the critical need for continued planning and investment to maintain this crucial balance for the future.
+        </p>
+
+    </div>
     <script type="text/javascript">
         const spec = {
             "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
@@ -21,7 +117,7 @@
                     "bind": { "input": "range", "min": 2019, "max": 2024, "step": 1, "name": "Select Year:" }
                 }
             ],
-            "width": 800,
+            "width": 660,
             "height": 500,
             "projection": {
                 "type": "albers",
@@ -175,7 +271,7 @@
         const spec2 = {
             "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
             "title": "Annual population trends in Australian states from 2019 to 2024",
-            "width": 700,
+            "width": 660,
             "height": 400,
             "data": { "url": "population.csv" },
 
@@ -238,7 +334,6 @@
                     }
                 },
                 {
-                    // 👇 只计算一次最大年份（全局）
                     "transform": [
                         {
                             "aggregate": [{ "op": "max", "field": "Year_num", "as": "max_year" }]
@@ -274,11 +369,67 @@
                     ]
                 }
             ]
-        };
-        ;
+        }
 
+        const spec3 = {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "description": "Scatter plot of elder population vs medical facility numbers with trend line in 2021",
+            "width": 660,
+            "height": 400,
+            "data": { "url": "population.csv" },
+            "transform": [
+                { "filter": "datum.Year == 2021" },
+                {
+                    "calculate": "toNumber(replace(datum.Estimatedresidentpopulation, /,/g, ''))",
+                    "as": "Estimatedresidentpopulation_num"
+                },
+                {
+                    "calculate": "datum.Estimatedresidentpopulation_num * datum['Persons-85andover']",
+                    "as": "Population_85plus_times_total"
+                },
+                {
+                    "lookup": "Label",
+                    "from": {
+                        "data": { "url": "hospital_count_by_state.csv" },
+                        "key": "facility_state",
+                        "fields": ["Hospitals"]
+                    }
+                }
+            ],
+            "layer": [
+                {
+                    "mark": { "type": "point", "filled": true, "size": 100 },
+                    "encoding": {
+                        "x": { "field": "Population_85plus_times_total", "type": "quantitative", "title": "Population older than 85" },
+                        "y": { "field": "Hospitals", "type": "quantitative", "title": "Medical Facility Numbers" },
+                        "color": { "field": "Label", "type": "nominal", "title": "State" },
+                        "tooltip": [
+                            { "field": "Label", "title": "State" },
+                            { "field": "Population_85plus_times_total", "title": "Population older than 85" },
+                            { "field": "Hospitals", "title": "Medical Facility Numbers" },
+                            { "field": "Year", "title": "Year" }
+                        ]
+                    }
+                },
+                {
+                    "transform": [
+                        {
+                            "regression": "Hospitals",
+                            "on": "Population_85plus_times_total",
+                            "method": "linear"
+                        }
+                    ],
+                    "mark": { "type": "line", "color": "red", "strokeDash": [4, 2], "size": 2 },
+                    "encoding": {
+                        "x": { "field": "Population_85plus_times_total", "type": "quantitative" },
+                        "y": { "field": "Hospitals", "type": "quantitative" }
+                    }
+                }
+            ]
+        }
         vegaEmbed("#vis", spec).then(result => console.log(result)).catch(console.error);
         vegaEmbed("#vis2", spec2).then(result => console.log(result)).catch(console.error);
+        vegaEmbed("#vis3", spec3).then(result => console.log(result)).catch(console.error);
     </script>
 </body>
 
