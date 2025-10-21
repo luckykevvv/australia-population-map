@@ -8,7 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: sans-serif;
             line-height: 1.6;
             color: #333;
             background-color: #f8f9fa;
@@ -104,6 +104,16 @@
             The strong positive correlation between the number of elderly residents and the quantity of hospitals suggests a rational allocation of resources, not a systemic failure. It indicates that states with higher demand from an aging population are correspondingly better equipped with medical facilities. 
             While this snapshot is reassuring, the ongoing trends of population growth and aging highlight the critical need for continued planning and investment to maintain this crucial balance for the future.
         </p>
+
+        <hr>
+        <footer style="font-size: 0.9em; color: #555;">
+            <h3>References</h3>
+            <ol>
+                <li>Australian Bureau of Statistics (ABS), <em>Data by Region</em>. Retrieved from <a href="https://www.abs.gov.au/methodologies/data-region-methodology/2011-24/14100DO0001_2011-24.xlsx" target="_blank">https://www.abs.gov.au/methodologies/data-region-methodology/2011-24/14100DO0001_2011-24.xlsx</a>.</li>
+                <li>Digital Atlas Australia, <em>Ambulance Stations, 2024</em>. Retrieved from <a href="https://digital.atlas.gov.au/datasets/323bff87ddc944d1938c2fcc006d5707_0/explore?location=-24.250218%2C126.000000%2C4.22" target="_blank">https://digital.atlas.gov.au/datasets/323bff87ddc944d1938c2fcc006d5707_0/explore?location=-24.250218%2C126.000000%2C4.22</a>.</li>
+            </ol>
+            <p>© 2025 Monash University Data Visualization Project by Jiawen Lu</p>
+        </footer>
 
     </div>
     <script type="text/javascript">
@@ -384,7 +394,7 @@
                     "as": "Estimatedresidentpopulation_num"
                 },
                 {
-                    "calculate": "datum.Estimatedresidentpopulation_num * datum['Persons-85andover']",
+                    "calculate": "round(datum.Estimatedresidentpopulation_num * datum['Persons-85andover'])",
                     "as": "Population_85plus_times_total"
                 },
                 {
